@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESTAURANT PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:white;font-family:Arial,sans-serif;padding:22px}
+header{padding:18px 0;border-bottom:1px solid #333}
+h1{color:#ff941f;font-size:27px}
+h2{font-size:22px}
+button{border:0;border-radius:12px;padding:16px;margin:6px;background:#ff941f;color:#111;font-weight:bold;font-size:16px}
+.card{background:#202126;padding:17px;border-radius:16px;margin:14px 0}
+input,select{padding:14px;border-radius:10px;width:100%;margin:8px 0;font-size:16px}
+.item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #444;padding:10px 0}
+.small{color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h1>RESTAURANT PRO</h1>
+<p class="small">GESTION DES COMMANDES</p>
+</header>
+<div id="app">
+<div class="card">
+<h2>Bienvenue</h2>
+<p>Choisis ton espace :</p>
+<button onclick="show('serveur')">ESPACE SERVEUR</button>
+<button onclick="show('cuisine')">ESPACE CUISINE</button>
+</div>
+</div>
+<script>
+let orders=[];
+let menu=[
+["Entrées","Salade","Bruschetta"],
+["Plats","Burger","Pizza","Steak frites","Pâtes"],
+["Desserts","Fondant chocolat","Glace"],
+["Boissons","Eau","Coca-Cola","Jus d'orange"]
+];
+let basket=[];
+function show(mode){
+if(mode==="serveur") server();
+else kitchen();
+}
+function server(){
+document.getElementById("app").innerHTML=`
+<div class="card">
+<h2>ESPACE SERVEUR</h2>
+<label>Numéro de table</label>
+<select id="table">${Array.from({length:20},(_,i)=>`<option>Table ${i+1}</option>`).join("")}</select>
+<h3>Menu</h3>
+<div id="menu"></div>
+<button onclick="sendOrder()">ENVOYER EN CUISINE</button>
+<button onclick="show('cuisine')">Retour</button>
+</div>`;
+let html="";
+menu.forEach(group=>{
+html+=`<h3>${group[0]}</h3>`;
+group.slice(1).forEach(item=>{
+html+=`<div class="item"><span>${item}</span><button onclick="add('${item}')">+</button></div>`;
+});
+});
+document.getElementById("menu").innerHTML=html;
+}
+function add(item){basket.push(item);alert(item+" ajouté");}
+function sendOrder(){
+if(!basket.length){alert("Ajoute un plat !");return;}
+orders.push({table:document.getElementById("table").value,items:[...basket],status:"Nouvelle"});
+basket=[];
+alert("Commande enregistrée !");
+server();
+}
+function kitchen(){
+document.getElementById("app").innerHTML=`
+<div class="card">
+<h2>ESPACE CUISINE</h2>
+<div id="orders"></div>
+<button onclick="show('serveur')">Retour</button>
+</div>`;
+renderOrders();
+}
+function renderOrders(){
+let el=document.getElementById("orders");
+if(!el)return;
+el.innerHTML=orders.length?orders.map((o,i)=>`
+<div class="card">
+<h3>${o.table}</h3>
+<p>${o.items.join(" • ")}</p>
+<p>${o.status}</p>
+<button onclick="orders[${i}].status='En préparation';renderOrders()">EN PRÉPARATION</button>
+<button onclick="orders.splice(${i},1);renderOrders()">COMMANDE PRÊTE</button>
+</div>`).join(""):"Aucune commande";
+}
+</script>
+</body>
+</html>
